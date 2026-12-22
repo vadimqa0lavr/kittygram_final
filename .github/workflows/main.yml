@@ -55,7 +55,8 @@ jobs:
             "DJANGO_SECRET_KEY=$(openssl rand -hex 32)" \
             'DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,backend' > .env
           docker compose up -d --build
-          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 2 http://localhost:9000/ | grep -q Kittygram
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 2 --max-time 10 http://localhost:9000/ -o /tmp/kittygram.html
+          grep -q Kittygram /tmp/kittygram.html
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' -d 'username=ci&password=' http://localhost:9000/api/users/)" = 400
           curl --fail --silent --show-error http://localhost:9000/admin/login/ > /dev/null
       - name: Show logs on failure
